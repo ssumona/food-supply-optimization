@@ -1,0 +1,99 @@
+---
+title: "FOOD SUPPLY CHAIN OPTIMIZATION PROJECT"
+output: html_document
+---
+
+```{r}
+# Will create data for 5 food items
+
+food_items <- c("Milk", "Eggs", "Bread", "Chicken", "Apples")
+supply_quantity <- c(500, 300, 200, 150, 400) 
+demand_quantity <- c(450, 280, 180, 120, 350)
+price_per_unit <- c(2.5, 0.3, 1.5, 8.0, 0.5)
+shelf_life <- c(7, 21, 5, 3, 30)
+```
+
+```{r}
+# Create a data frame
+food_data <- data.frame(
+  Item = food_items,
+  Supply = supply_quantity,
+  Demand = demand_quantity,
+  Price = price_per_unit,
+  Shelf_Life = shelf_life
+)
+```
+
+```{r}
+print("FOOD SUPPLY DATA:")
+print(food_data)
+```
+
+```{r}
+# BASIC CALCULATIONS
+cat("\n BASIC ANALYSIS:\n")
+
+# Calculate shortages/surplus
+food_data$Shortage <- food_data$Demand - food_data$Supply
+food_data$Surplus <- food_data$Supply - food_data$Demand
+```
+
+```{r}
+# Calculate inventory value
+food_data$Inventory_Value <- food_data$Supply * food_data$Price
+```
+
+```{r}
+# Calculate days of supply
+food_data$Days_of_Supply <- (food_data$Supply / food_data$Demand) * 7
+
+```
+
+```{r}
+print("UPDATED FOOD DATA WITH CALCULATIONS:")
+print(food_data)
+```
+
+```{r}
+#SAVE THE DATA
+
+# Create a data folder
+if(!dir.exists("data")) {
+  dir.create("data")
+}
+
+
+```
+
+```{r}
+# Save as CSV (Excel format)
+
+write.csv(food_data, "data/food_supply_data.csv", row.names = FALSE)
+cat("\n DATA SAVED: data/food_supply_data.csv\n")
+```
+
+```{r}
+# SIMPLE SUMMARY STATISTICS
+cat("\n SUMMARY STATISTICS:\n")
+cat("Total Inventory Value: $", sum(food_data$Inventory_Value), "\n")
+cat("Total Supply: ", sum(food_data$Supply), " units\n")
+cat("Total Demand: ", sum(food_data$Demand), " units\n")
+cat("Overall Shortage: ", sum(food_data$Shortage[food_data$Shortage > 0]), " units\n")
+cat("Overall Surplus: ", sum(food_data$Surplus[food_data$Surplus > 0]), " units\n")
+```
+
+```{r}
+#  IDENTIFY PROBLEMS
+cat("\n  SUPPLY CHAIN ISSUES IDENTIFIED:\n")
+# Find items with shortages
+shortage_items <- food_data$Item[food_data$Shortage > 0]
+if(length(shortage_items) > 0) {
+  cat("SHORTAGES found in: ", paste(shortage_items, collapse = ", "), "\n")
+}
+
+# Find items with short shelf life
+perishable_items <- food_data$Item[food_data$Shelf_Life < 7]
+if(length(perishable_items) > 0) {
+  cat("HIGHLY PERISHABLE (<7 days): ", paste(perishable_items, collapse = ", "), "\n")
+}
+```
